@@ -34,11 +34,9 @@
 
 <p align="center">
 <a href="https://github.com/irusvn"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=GitHub&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=GitHub&mode=dark&v=2026-11-11" width="24%" alt="GitHub" /></picture></a>
-<a href="https://portfolio.irusgear.me/"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=Website&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=Website&mode=dark&v=2026-11-11" width="24%" alt="Website" /></picture></a>
+<a href="https://portfolio-irus.pages.dev/"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=Website&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/sq-link?username=irusvn&title=Website&mode=dark&v=2026-11-11" width="24%" alt="Website" /></picture></a>
 </p>
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/sq-push?username=irusvn&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/sq-push?username=irusvn&mode=dark&v=2026-11-11" width="100%" alt="git push origin main: everything up-to-date" /></picture>
 </p>
-
-<p align="center"><sub>Red Squares made with <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=footer&amp;utm_content=irusvn">GitSkins</a></sub></p>
