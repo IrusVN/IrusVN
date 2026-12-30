@@ -1,0 +1,50 @@
+name: Refresh blue GitSkins profile
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - assets/skills-ticker.svg
+      - .github/scripts/update_gitskins.py
+      - .github/scripts/test_gitskins.py
+      - .github/scripts/gitskins-palette.json
+      - .github/workflows/gitskins.yml
+
+concurrency:
+  group: gitskins-profile
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Test palette and logo preservation
+        run: python3 -B .github/scripts/test_gitskins.py
+
+      - name: Download, validate and recolor both themes
+        run: python3 .github/scripts/update_gitskins.py
+
+      - name: Commit changed profile images only
+        run: |
+          git add -- assets/profile/*.svg
+          if git diff --cached --quiet; then
+            echo "Profile is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh GitSkins profile data"
+          git push origin HEAD:main
