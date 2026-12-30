@@ -5,7 +5,7 @@ from xml.etree import ElementTree as ET
 from pathlib import Path
 from unittest.mock import Mock
 
-from update_gitskins import add_border, join_hero, recolor, refresh, status_panel
+from update_gitskins import OUTPUT, add_border, join_hero, recolor, refresh, status_panel
 
 
 def sample(content=""):
@@ -42,7 +42,11 @@ class ProfileTests(unittest.TestCase):
         for mode in ("light", "dark"):
             for age, state in [(0, "ACTIVE"), (86399, "ACTIVE"), (86400, "QUIET"), (None, "QUIET")]:
                 latest = None if age is None else now.timestamp() - age
-                panel = status_panel(mode, now, latest)
+                stack = (OUTPUT / f"stack-{mode}.svg").read_text()
+                panel = status_panel(mode, now, latest, stack)
+                style = ET.fromstring(stack).findtext("{*}style").split("@keyframes")[0].strip()
+                self.assertIn("@font-face", style)
+                self.assertIn(style, panel)
                 self.assertIn("31 Dec 01:17", panel)
                 self.assertIn(f">{state}</text>", panel)
                 ET.fromstring(add_border(panel, mode))

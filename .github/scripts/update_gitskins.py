@@ -142,7 +142,16 @@ def add_border(source, mode):
     return source.rsplit("</svg>", 1)[0] + overlay + "</svg>\n"
 
 
-def status_panel(mode, now, latest):
+def profile_typography(stack):
+    """Reuse the embedded font and text rules from the matching Stack image."""
+    css = ET.fromstring(stack).findtext(SVG + "style", "")
+    typography = re.search(r"@font-face\{[^{}]*data:font/woff2;base64,[^{}]*\}\s*text\{[^{}]+\}", css)
+    if not typography:
+        raise ValueError("Missing GitSkins typography")
+    return typography[0]
+
+
+def status_panel(mode, now, latest, stack):
     """Show repository activity at sync time, not an online presence claim."""
     bg, fg, muted, blue, green = (
         ("#060c16", "#eff6ff", "#9fb7d6", "#56a9ff", "#34d399") if mode == "dark"
@@ -157,7 +166,7 @@ def status_panel(mode, now, latest):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="78" viewBox="0 0 860 78"
  role="img" aria-label="Irus commits here in the last 24 hours: {state}. Synced {stamp} ICT. Ho Chi Minh City. Building Dot Editor.">
 <style>
-text{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace}}
+{profile_typography(stack)}
 @keyframes pulse{{50%{{opacity:.15}}}}
 @media (prefers-reduced-motion:no-preference){{
   .ring,.bar{{animation:pulse 1.8s ease-in-out infinite}}
@@ -172,25 +181,26 @@ text{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace}}
  <path d="M434 36q0 7-10 16-10-9-10-16a10 10 0 1 1 20 0Z"/><circle cx="424" cy="36" r="3.2"/>
  <path d="M675 27l-13 15h9l-3 10 14-16h-10Z" fill="{blue}"/>
 </g>
-<g fill="{muted}" font-size="13" letter-spacing=".6">
+<g fill="{muted}" font-size="14">
  <text x="54" y="30">COMMITS · 24H</text><text x="245" y="30">SYNCED · ICT</text>
  <text x="447" y="30">LOCATION</text><text x="695" y="30">BUILDING</text>
 </g>
-<g font-size="19" font-weight="bold" fill="{fg}">
- <text x="54" y="55" fill="{dot}">{state}</text><text x="245" y="55">{stamp}</text>
+<g font-size="18" stroke="currentColor" stroke-width=".85" color="{fg}" fill="{fg}">
+ <text x="54" y="55" stroke="{dot}" fill="{dot}">{state}</text><text x="245" y="55">{stamp}</text>
  <text x="447" y="55">Ho Chi Minh City</text><text x="695" y="55" font-size="16">Dot Editor</text>
 </g>
 <g fill="{blue}">{signal}</g>
 </svg>"""
 
 
-def status_images(now):
+def status_images(now, output, pending):
     timestamp = subprocess.check_output(
         ["git", "log", "-1", "--author=^Irus <", "--format=%at"],
         cwd=HERE, text=True).strip()
     latest = int(timestamp) if timestamp else None
     for mode in ("dark", "light"):
-        yield f"status-{mode}.svg", add_border(status_panel(mode, now, latest), mode)
+        stack = pending[output / f"stack-{mode}.svg"]
+        yield f"status-{mode}.svg", add_border(status_panel(mode, now, latest, stack), mode)
 
 
 def refresh(output=OUTPUT, download=fetch):
@@ -208,7 +218,7 @@ def refresh(output=OUTPUT, download=fetch):
                 image = join_hero(image)
             pending[path] = add_border(image, mode)
 
-    for filename, image in status_images(datetime.now(timezone.utc)):
+    for filename, image in status_images(datetime.now(timezone.utc), output, pending):
         pending[output / filename] = image
 
     # A failed request or a changed GitSkins schema leaves every old file intact.
